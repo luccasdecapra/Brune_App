@@ -1,0 +1,1379 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Brune Athlete">
+<meta name="theme-color" content="#08090d">
+<title>Brune Athlete</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#08090d;--s1:#0f101a;--s2:#141624;--s3:#191c2e;
+  --border:#1e2035;--border2:#252840;
+  --rose:#d4607a;--rg:rgba(212,96,122,.13);
+  --sage:#52b688;--sg:rgba(82,182,136,.12);
+  --blue:#5faacc;--gold:#d4a843;--purple:#a87fd4;--red:#d46a6a;
+  --text:#e2e0da;--dim:#888c89;--muted:#44475a;
+  --safe-top:env(safe-area-inset-top,0px);
+  --safe-bot:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;font-size:15px;-webkit-font-smoothing:antialiased}
+
+/* ── SPLASH ── */
+#splash{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:999;transition:opacity .5s}
+#splash.hide{opacity:0;pointer-events:none}
+.sp-ring{width:64px;height:64px;border-radius:50%;border:2px solid var(--border2);border-top-color:var(--rose);animation:spin 1s linear infinite;margin-bottom:20px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.sp-title{font-family:'Syne',sans-serif;font-size:26px;font-weight:800}
+.sp-title em{color:var(--rose);font-style:normal}
+.sp-sub{font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:.2em;margin-top:6px}
+
+/* ── SHELL ── */
+#app{display:flex;flex-direction:column;height:100%;height:100dvh}
+
+/* ── HEADER ── */
+.hdr{padding:12px 18px 10px;padding-top:calc(12px + var(--safe-top));border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;flex-shrink:0}
+.hdr-icon{width:34px;height:34px;background:var(--rg);border:1px solid rgba(212,96,122,.25);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.hdr-info{flex:1}
+.hdr-title{font-family:'Syne',sans-serif;font-size:16px;font-weight:800;letter-spacing:-.3px}
+.hdr-title em{color:var(--rose);font-style:normal}
+.hdr-date{font-family:'DM Mono',monospace;font-size:10px;color:var(--dim);letter-spacing:.04em}
+.hdr-score{display:flex;flex-direction:column;align-items:flex-end}
+.score-num{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:var(--rose);line-height:1}
+.score-lbl{font-family:'DM Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:.1em}
+
+/* ── DAY SELECTOR ── */
+.day-selector{padding:10px 14px;border-bottom:1px solid var(--border);flex-shrink:0;overflow-x:auto;scrollbar-width:none}
+.day-selector::-webkit-scrollbar{display:none}
+.ds-inner{display:flex;gap:7px;width:max-content}
+.dtype-btn{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 12px;background:var(--s1);border:1.5px solid var(--border);border-radius:12px;cursor:pointer;transition:all .2s;user-select:none;min-width:64px}
+.dtype-btn.active{border-color:var(--day-color,var(--rose));background:rgba(var(--day-rgb,212,96,122),.08)}
+.dt-emoji{font-size:20px;line-height:1}
+.dt-label{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.06em;color:var(--muted);text-transform:uppercase;white-space:nowrap}
+.dtype-btn.active .dt-label{color:var(--day-color,var(--rose))}
+
+/* ── DAY BANNER ── */
+.day-banner{margin:10px 14px 0;border-radius:12px;padding:12px 14px;flex-shrink:0}
+.db-top{display:flex;align-items:center;gap:10px;margin-bottom:5px}
+.db-emoji{font-size:18px}
+.db-title{font-family:'Syne',sans-serif;font-size:13px;font-weight:700}
+.db-macros{display:flex;gap:12px;margin-left:auto}
+.db-macro{font-family:'DM Mono',monospace;font-size:10px;color:var(--dim)}
+.db-macro span{font-weight:600}
+.db-focus{font-size:11px;color:var(--dim);line-height:1.45}
+
+/* ── TABS ── */
+.tabs{display:flex;border-bottom:1px solid var(--border);overflow-x:auto;scrollbar-width:none;flex-shrink:0}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;padding:8px 13px;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.08em;color:var(--muted);text-transform:uppercase;cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;transition:all .2s;user-select:none}
+.tab.active{color:var(--rose);border-bottom-color:var(--rose)}
+
+/* ── PAGES ── */
+.pages{flex:1;overflow:hidden;position:relative}
+.page{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:calc(76px + var(--safe-bot));display:none}
+.page.active{display:block}
+
+/* ── CLOSE BANNER ── */
+.close-banner{margin:10px 14px 0;background:linear-gradient(135deg,rgba(212,96,122,.08),rgba(212,168,67,.04));border:1px solid rgba(212,96,122,.2);border-radius:12px;padding:12px 14px;display:flex;align-items:center;gap:10px}
+.cb-text{flex:1}
+.cb-title{font-size:13px;font-weight:600;margin-bottom:1px}
+.cb-sub{font-size:11px;color:var(--dim)}
+.cb-btn{background:var(--rose);color:#fff;border:none;border-radius:9px;padding:8px 13px;font-family:'Syne',sans-serif;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap}
+.cb-btn:active{opacity:.8}
+
+/* ── SECTION HEAD ── */
+.sh{position:sticky;top:0;z-index:5;background:var(--bg);padding:9px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:7px}
+.sh-emoji{font-size:15px}
+.sh-title{font-family:'Syne',sans-serif;font-size:12px;font-weight:700}
+
+/* ── CHOICE GROUPS ── */
+.cg{margin:8px 14px;background:var(--s1);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.cg-head{padding:10px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px}
+.cg-icon{font-size:14px}
+.cg-title{font-family:'Syne',sans-serif;font-size:12px;font-weight:700;flex:1}
+.cg-note{font-family:'DM Mono',monospace;font-size:9px;color:var(--muted)}
+.ci{display:flex;align-items:flex-start;gap:10px;padding:11px 14px;border-bottom:1px solid rgba(30,32,53,.6);cursor:pointer;transition:background .15s}
+.ci:last-child{border-bottom:none}
+.ci:active{background:var(--s2)}
+.ci.done .ci-name{text-decoration:line-through;color:var(--muted)}
+.ci.done .ci-detail{opacity:.4}
+.cbox{width:20px;height:20px;flex-shrink:0;border:1.5px solid var(--border2);border-radius:5px;margin-top:1px;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.ci.done .cbox{background:var(--rose);border-color:var(--rose)}
+.cmark{color:#fff;font-size:11px;font-weight:800;opacity:0;transform:scale(.3);transition:all .15s}
+.ci.done .cmark{opacity:1;transform:scale(1)}
+.ci-body{flex:1}
+.ci-name{font-size:13px;font-weight:500;transition:all .2s}
+.ci-detail{font-size:11px;color:var(--dim);margin-top:1px;line-height:1.4}
+.ci-qty{font-family:'DM Mono',monospace;font-size:10px;color:var(--rose);white-space:nowrap;margin-top:2px;flex-shrink:0;align-self:flex-start;padding-top:3px}
+
+/* ── ALERT CHIP ── */
+.gene-chip{display:inline-block;font-family:'DM Mono',monospace;font-size:8px;padding:2px 6px;border-radius:4px;margin-top:3px;background:rgba(212,96,122,.12);color:var(--rose)}
+.gene-chip.g{background:rgba(82,182,136,.12);color:var(--sage)}
+.gene-chip.b{background:rgba(95,170,204,.12);color:var(--blue)}
+.gene-chip.y{background:rgba(212,168,67,.12);color:var(--gold)}
+
+/* ── EVITAR TAG ── */
+.evitar-tag{font-family:'DM Mono',monospace;font-size:9px;padding:2px 7px;border-radius:4px;background:rgba(212,100,100,.1);color:var(--red);white-space:nowrap;flex-shrink:0;align-self:flex-start;margin-top:2px}
+
+/* ── CUSTOM INPUT ── */
+.custom-row{display:flex;gap:8px;padding:10px 14px;border-top:1px solid var(--border)}
+.custom-input{flex:1;background:var(--s2);border:1px solid var(--border2);border-radius:8px;padding:8px 12px;color:var(--text);font-size:12px;font-family:'DM Sans',sans-serif;outline:none}
+.custom-input::placeholder{color:var(--muted)}
+.custom-add{background:var(--rg);border:1px solid rgba(212,96,122,.3);border-radius:8px;padding:8px 12px;color:var(--rose);font-family:'DM Mono',monospace;font-size:11px;cursor:pointer;white-space:nowrap}
+.custom-add:active{opacity:.7}
+.custom-item{display:flex;align-items:center;gap:8px;padding:8px 14px;border-top:1px solid rgba(30,32,53,.4)}
+.custom-item .ci-name{font-size:12px;color:var(--dim)}
+.custom-del{color:var(--muted);font-size:14px;cursor:pointer;padding:2px 6px}
+
+/* ── SUPP ITEMS ── */
+.si{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border-bottom:1px solid rgba(30,32,53,.6);cursor:pointer;transition:background .15s}
+.si:active{background:var(--s1)}
+.si.done .si-name{text-decoration:line-through;color:var(--muted)}
+.si.done .cbox{background:var(--rose);border-color:var(--rose)}
+.si.done .cmark{opacity:1;transform:scale(1)}
+.si-body{flex:1}
+.si-name{font-size:13px;font-weight:600;transition:all .2s}
+.si-dose{font-family:'DM Mono',monospace;font-size:11px;color:var(--sage);margin-top:2px}
+.si-time{font-family:'DM Mono',monospace;font-size:10px;color:var(--dim);margin-top:1px}
+.si-highlight{font-family:'DM Mono',monospace;font-size:9px;padding:2px 7px;border-radius:4px;display:inline-block;margin-top:3px}
+.hl-boost{background:rgba(212,168,67,.12);color:var(--gold)}
+.hl-skip{background:rgba(212,100,100,.1);color:var(--red)}
+.hl-normal{background:rgba(82,182,136,.1);color:var(--sage)}
+
+/* ── WATER ── */
+.water-card{margin:10px 14px;background:var(--s1);border:1px solid var(--border);border-radius:12px;padding:14px}
+.wc-top{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.wc-title{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;flex:1}
+.wc-val{font-family:'DM Mono',monospace;font-size:13px;color:var(--blue)}
+.wc-bar{height:7px;background:var(--s3);border-radius:7px;overflow:hidden;margin-bottom:10px}
+.wc-fill{height:100%;background:linear-gradient(90deg,var(--blue),#7dd4f0);border-radius:7px;transition:width .4s}
+.wc-btns{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.wc-btn{background:var(--s2);border:1px solid var(--border2);border-radius:9px;padding:9px 4px;font-family:'DM Mono',monospace;font-size:10px;color:var(--blue);cursor:pointer;text-align:center;transition:all .2s;line-height:1.4}
+.wc-btn:active{background:rgba(95,170,204,.12)}
+.wc-reset{background:none;border:1px solid var(--border);border-radius:9px;padding:7px;font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);cursor:pointer;text-align:center;margin-top:7px;width:100%}
+
+/* ── TREINO ── */
+.treino-wrap{padding:10px 14px;display:flex;flex-direction:column;gap:9px}
+.tc{background:var(--s1);border:1px solid var(--border);border-radius:12px;padding:13px}
+.tc-head{display:flex;align-items:center;gap:8px;margin-bottom:11px}
+.tc-title{font-family:'Syne',sans-serif;font-size:13px;font-weight:700}
+.dur-row{display:flex;align-items:center;gap:10px}
+.dur-lbl{font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:.1em;min-width:60px}
+.stepper{display:flex;align-items:center;gap:8px;flex:1}
+.step-btn{background:var(--s2);border:1px solid var(--border2);border-radius:8px;padding:8px 14px;font-size:16px;cursor:pointer;color:var(--text);transition:background .2s}
+.step-btn:active{background:var(--s3)}
+.step-val{font-family:'DM Mono',monospace;font-size:15px;color:var(--rose);min-width:64px;text-align:center}
+.sono-bar{height:6px;background:var(--s3);border-radius:6px;overflow:hidden;margin-top:10px}
+.sono-fill{height:100%;border-radius:6px;background:linear-gradient(90deg,var(--purple),#c49de4);transition:width .4s}
+.treino-concluido{display:flex;align-items:center;gap:11px;cursor:pointer;padding:11px 13px;background:var(--s2);border-radius:9px}
+
+/* ── EVITAR PAGE ── */
+.evitar-section{margin:8px 14px}
+.evitar-card{background:var(--s1);border:1px solid rgba(212,100,100,.2);border-radius:12px;overflow:hidden;margin-bottom:9px}
+.evitar-head{padding:11px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;background:rgba(212,100,100,.04)}
+.evitar-head-icon{font-size:16px}
+.evitar-head-title{font-family:'Syne',sans-serif;font-size:12px;font-weight:700;color:var(--red);flex:1}
+.evitar-head-why{font-family:'DM Mono',monospace;font-size:9px;color:var(--muted)}
+.evitar-item{display:flex;align-items:flex-start;gap:10px;padding:10px 14px;border-bottom:1px solid rgba(30,32,53,.5)}
+.evitar-item:last-child{border-bottom:none}
+.evitar-dot{width:6px;height:6px;border-radius:50%;background:var(--red);flex-shrink:0;margin-top:5px}
+.evitar-body{flex:1}
+.evitar-name{font-size:12.5px;font-weight:600;color:var(--text)}
+.evitar-detail{font-size:11px;color:var(--dim);margin-top:2px;line-height:1.4}
+.evitar-gene{font-family:'DM Mono',monospace;font-size:8.5px;padding:2px 7px;border-radius:4px;background:rgba(212,100,100,.1);color:var(--red);display:inline-block;margin-top:4px}
+
+/* ── BOTTOM NAV ── */
+.bnav{display:flex;border-top:1px solid var(--border);padding-bottom:var(--safe-bot);flex-shrink:0}
+.nb{flex:1;display:flex;flex-direction:column;align-items:center;padding:8px 4px 6px;cursor:pointer;color:var(--muted);transition:color .2s;user-select:none}
+.nb.active{color:var(--rose)}
+.nb-icon{font-size:18px;line-height:1}
+.nb-lbl{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.06em;margin-top:2px;text-transform:uppercase}
+
+/* ── HISTORY ── */
+.hist-wrap{padding:10px 14px;display:flex;flex-direction:column;gap:9px}
+.hist-empty{text-align:center;padding:50px 20px;font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);letter-spacing:.1em;line-height:1.8}
+.hday{background:var(--s1);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.hd-head{display:flex;align-items:center;gap:10px;padding:13px 14px;cursor:pointer}
+.hd-head:active{background:var(--s2)}
+.hd-left{flex:1}
+.hd-date{font-family:'DM Mono',monospace;font-size:10px;color:var(--dim)}
+.hd-type{font-size:12px;font-weight:600;margin-top:2px}
+.hd-right{display:flex;align-items:center;gap:8px}
+.hd-bar-wrap{width:60px;height:5px;background:var(--s3);border-radius:5px;overflow:hidden}
+.hd-bar-fill{height:100%;border-radius:5px;transition:width .4s}
+.hd-pct{font-family:'Syne',sans-serif;font-size:14px;font-weight:700}
+.hd-arrow{color:var(--muted);font-size:10px;transition:transform .2s}
+.hday.open .hd-arrow{transform:rotate(90deg)}
+.hd-body{display:none;border-top:1px solid var(--border);padding:13px 14px}
+.hday.open .hd-body{display:block}
+.hd-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:12px}
+.hd-stat{background:var(--s2);border-radius:9px;padding:9px 6px;text-align:center}
+.hd-sv{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;color:var(--rose)}
+.hd-sl{font-family:'DM Mono',monospace;font-size:8px;color:var(--muted);letter-spacing:.08em;margin-top:2px}
+.hd-section{margin-bottom:10px}
+.hd-sec-t{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.15em;color:var(--muted);text-transform:uppercase;margin-bottom:7px}
+.hd-item{display:flex;align-items:center;gap:7px;padding:3px 0;font-size:11px}
+.hd-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.dot-ok{background:var(--sage)}.dot-miss{background:var(--red)}
+
+/* ── MODAL ── */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:100;display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .3s}
+.modal-bg.show{opacity:1;pointer-events:all}
+.modal{background:var(--s1);border-radius:20px 20px 0 0;border:1px solid var(--border);padding:22px 18px;padding-bottom:calc(22px + var(--safe-bot));width:100%;max-width:500px;transform:translateY(100%);transition:transform .3s}
+.modal-bg.show .modal{transform:translateY(0)}
+.modal-title{font-family:'Syne',sans-serif;font-size:19px;font-weight:800;margin-bottom:5px}
+.modal-sub{font-size:12px;color:var(--dim);margin-bottom:16px;line-height:1.5}
+.modal-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
+.ms-card{background:var(--s2);border-radius:11px;padding:11px;text-align:center}
+.ms-val{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:var(--rose)}
+.ms-lbl{font-family:'DM Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:.1em;margin-top:2px}
+.modal-btn{width:100%;padding:13px;border-radius:11px;border:none;font-family:'Syne',sans-serif;font-size:14px;font-weight:700;cursor:pointer;margin-top:7px}
+.btn-ok{background:var(--rose);color:#fff}
+.btn-cancel{background:var(--s3);color:var(--dim)}
+.btn-ok:active,.btn-cancel:active{opacity:.8}
+
+/* ── GENE INFO BOX ── */
+.gene-info{margin:8px 14px;background:rgba(212,96,122,.05);border:1px solid rgba(212,96,122,.18);border-radius:10px;padding:11px 14px;font-size:11.5px;color:var(--dim);line-height:1.55}
+.gene-info strong{color:var(--rose)}
+
+/* ── WATER REMINDERS ── */
+.water-tip{margin:0 14px;background:var(--s1);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.wt-item{padding:9px 14px;border-bottom:1px solid rgba(30,32,53,.4);font-size:12px;color:var(--dim)}
+.wt-item:last-child{border-bottom:none}
+</style>
+</head>
+<body>
+
+<div id="splash">
+  <div class="sp-ring"></div>
+  <div class="sp-title">Brune <em>Athlete</em></div>
+  <div class="sp-sub">CARREGANDO SEU DIA...</div>
+</div>
+
+<div id="app">
+
+  <!-- HEADER -->
+  <div class="hdr">
+    <div class="hdr-icon">🌸</div>
+    <div class="hdr-info">
+      <div class="hdr-title">Brune <em>Athlete</em></div>
+      <div class="hdr-date" id="hdr-date">—</div>
+    </div>
+    <div class="hdr-score">
+      <div class="score-num" id="score-num">0%</div>
+      <div class="score-lbl">HOJE</div>
+    </div>
+  </div>
+
+  <!-- DAY TYPE -->
+  <div class="day-selector"><div class="ds-inner" id="dtype-selector"></div></div>
+  <div class="day-banner" id="day-banner"></div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <div class="tab active" data-tab="alimentacao" onclick="switchTab('alimentacao',this)">🥗 Alimentação</div>
+    <div class="tab" data-tab="suplem" onclick="switchTab('suplem',this)">💊 Suplem.</div>
+    <div class="tab" data-tab="treino" onclick="switchTab('treino',this)">🏃 Treino</div>
+    <div class="tab" data-tab="agua" onclick="switchTab('agua',this)">💧 Água</div>
+    <div class="tab" data-tab="evitar" onclick="switchTab('evitar',this)">🚫 Evitar</div>
+    <div class="tab" data-tab="historico" onclick="switchTab('historico',this)">📅 Histórico</div>
+  </div>
+
+  <div class="pages">
+
+    <!-- PAGE: ALIMENTAÇÃO -->
+    <div class="page active" id="page-alimentacao">
+      <div class="close-banner">
+        <div style="font-size:20px">🔐</div>
+        <div class="cb-text"><div class="cb-title">Fechar o dia</div><div class="cb-sub">Salva relatório e zera para amanhã</div></div>
+        <button class="cb-btn" onclick="showCloseModal()">FECHAR DIA</button>
+      </div>
+      <div id="alimentacao-content"></div>
+    </div>
+
+    <!-- PAGE: SUPLEMENTOS -->
+    <div class="page" id="page-suplem"><div id="suplem-content"></div></div>
+
+    <!-- PAGE: TREINO -->
+    <div class="page" id="page-treino"><div class="treino-wrap" id="treino-content"></div></div>
+
+    <!-- PAGE: ÁGUA -->
+    <div class="page" id="page-agua">
+      <div class="water-card" style="margin-top:10px">
+        <div class="wc-top"><span style="font-size:18px">💧</span><div class="wc-title">Hidratação diária</div><div class="wc-val" id="water-val">0 ml</div></div>
+        <div class="wc-bar"><div class="wc-fill" id="water-fill" style="width:0%"></div></div>
+        <div style="display:flex;justify-content:space-between;font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);margin-bottom:10px">
+          <span>0</span><span id="water-pct">0% · meta 2,5L</span><span>2,5L</span>
+        </div>
+        <div class="wc-btns">
+          <div class="wc-btn" onclick="addWater(150)">+150ml<br><span style="font-size:9px;opacity:.6">copo</span></div>
+          <div class="wc-btn" onclick="addWater(250)">+250ml<br><span style="font-size:9px;opacity:.6">grande</span></div>
+          <div class="wc-btn" onclick="addWater(500)">+500ml<br><span style="font-size:9px;opacity:.6">garrafa</span></div>
+          <div class="wc-btn" onclick="addWater(1000)">+1L<br><span style="font-size:9px;opacity:.6">litro</span></div>
+        </div>
+        <button class="wc-reset" onclick="resetWater()">↺ Zerar água</button>
+      </div>
+      <div class="sh" style="position:relative;margin-top:10px"><span class="sh-emoji">💡</span><span class="sh-title">Protocolo de hidratação</span></div>
+      <div class="water-tip">
+        <div class="wt-item">🌅 Ao acordar (~10h30) — 500ml antes de comer</div>
+        <div class="wt-item">⚡ 30 min pré-treino — 400ml + eletrólito em treinos longos</div>
+        <div class="wt-item">🏃 Durante o treino — 400–500ml por hora de corrida</div>
+        <div class="wt-item">🔥 Pós-treino imediato — 400ml água de coco (potássio + sódio)</div>
+        <div class="wt-item">🌙 À noite — 250ml a cada 2h antes de dormir</div>
+        <div class="wt-item">⚠️ Sinal de desidratação: urina escura, câimbras, fadiga precoce</div>
+      </div>
+    </div>
+
+    <!-- PAGE: EVITAR -->
+    <div class="page" id="page-evitar">
+      <div class="gene-info" style="margin-top:10px">
+        <strong>🧬 Por que evitar importa para o seu DNA</strong> — Seus genes MTHFR GT, FGF21 AG, TAS1R2 GG, CYP1A2 AC, CLOCK AA, FADS2 TT, COL5A1 CT e RASGRF2 AG tornam certos alimentos especialmente prejudiciais. Não é restrição aleatória — é bioquímica personalizada.
+      </div>
+      <div class="evitar-section" id="evitar-content"></div>
+    </div>
+
+    <!-- PAGE: HISTÓRICO -->
+    <div class="page" id="page-historico"><div class="hist-wrap" id="hist-wrap"></div></div>
+
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <div class="bnav">
+    <div class="nb active" onclick="switchBottom('alimentacao',this)"><div class="nb-icon">🥗</div><div class="nb-lbl">Comida</div></div>
+    <div class="nb" onclick="switchBottom('suplem',this)"><div class="nb-icon">💊</div><div class="nb-lbl">Suplem.</div></div>
+    <div class="nb" onclick="switchBottom('treino',this)"><div class="nb-icon">🏃</div><div class="nb-lbl">Treino</div></div>
+    <div class="nb" onclick="switchBottom('agua',this)"><div class="nb-icon">💧</div><div class="nb-lbl">Água</div></div>
+    <div class="nb" onclick="switchBottom('historico',this)"><div class="nb-icon">📅</div><div class="nb-lbl">Histórico</div></div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-bg" id="modal-bg">
+  <div class="modal">
+    <div class="modal-title">Fechar o dia 🔐</div>
+    <div class="modal-sub" id="modal-sub"></div>
+    <div class="modal-stats" id="modal-stats"></div>
+    <button class="modal-btn btn-ok" onclick="closeDay()">✓ CONFIRMAR E FECHAR</button>
+    <button class="modal-btn btn-cancel" onclick="hideModal()">Cancelar</button>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════════
+//  DAY TYPES — adaptados para ciclo 5km→10km→Maratona
+// ══════════════════════════════════════════════════════════
+const DAY_TYPES = {
+  prova: {
+    id:'prova', emoji:'🏅', label:'Prova', color:'#d4a843', rgb:'212,168,67',
+    focus:'Carboload máximo · beterraba 2h antes · gel programado · NUNCA em jejum (ADRB2 CC)',
+    macros:{carbo:'7–8g/kg', prot:'1,8g/kg'},
+  },
+  z45: {
+    id:'z45', emoji:'⚡', label:'Z4/Z5', color:'#d46a6a', rgb:'212,100,100',
+    focus:'Intenso · recuperação máxima · antiinflamatório reforçado · COL5A1 CT atenção',
+    macros:{carbo:'5–6g/kg', prot:'2g/kg'},
+  },
+  z23: {
+    id:'z23', emoji:'🔵', label:'Z2/Z3', color:'#5faacc', rgb:'95,170,204',
+    focus:'Aeróbico base · ACTN3 CC brilha aqui · cardápio padrão completo',
+    macros:{carbo:'5g/kg', prot:'1,8g/kg'},
+  },
+  z1: {
+    id:'z1', emoji:'🔁', label:'Z1 / Leve', color:'#52b688', rgb:'82,182,136',
+    focus:'Recuperação ativa · carbos moderados · antiinflamatório reforçado · COL5A1',
+    macros:{carbo:'3–4g/kg', prot:'1,8g/kg'},
+  },
+  forca: {
+    id:'forca', emoji:'💪', label:'Força', color:'#a87fd4', rgb:'168,127,212',
+    focus:'Proteína máxima · colágeno reforçado · séries 12–15 reps (ACTN3 CC)',
+    macros:{carbo:'4g/kg', prot:'2g/kg'},
+  },
+  descanso: {
+    id:'descanso', emoji:'😴', label:'Descanso', color:'#888c89', rgb:'136,140,137',
+    focus:'Recuperação passiva · CLOCK AA: dormir cedo · antiinflamatório máximo · ferro',
+    macros:{carbo:'3g/kg', prot:'1,6g/kg'},
+  },
+};
+
+// ══════════════════════════════════════════════════════════
+//  FOOD MENU — 100% personalizado para genes da Brune
+// ══════════════════════════════════════════════════════════
+function getMenu(dayType) {
+  const all     = ['prova','z45','z23','z1','forca','descanso'];
+  const treino  = ['prova','z45','z23','z1','forca'];
+  const hiCarb  = ['prova','z45','z23'];
+  const loCarb  = ['z1','descanso'];
+  const intenso = ['prova','z45'];
+
+  return [
+
+    // ── REFEIÇÃO 1 — DESPERTAR ──
+    {
+      id:'r1', emoji:'🌅', title:'Refeição 1 — Despertar', time:'10:30–11:00', showFor:all,
+      groups:[
+        {icon:'🥚', title:'Proteína base', note:'Escolha 1–2 · ACTN3 CC', multi:true, items:[
+          {id:'ovos', name:'2–3 Ovos caipiras mexidos', detail:'Colina (BDNF) · B12 · gordura boa · triptofano (HTR2A)', qty:'2–3 un', tag:'tp'},
+          {id:'iogurte_m', name:'Iogurte grego natural integral', detail:'Caseína · probiótico · cálcio (COL5A1) · L-triptofano', qty:'1 pote', tag:'tp'},
+          {id:'frango_m', name:'Frango desfiado pré-cozido', detail:'Proteína completa · B6 · triptofano', qty:'120g', tag:'tp'},
+          {id:'cottage_m', name:'Cottage + ovos', detail:'Proteína dupla · cálcio · prático', qty:'100g + 2 ovos', tag:'tp'},
+        ]},
+        {icon:'🌾', title:'Carbo complexo', note:'Escolha 1 · ADRB2 CC — nunca sem carbo', multi:false, items:[
+          {id:'aveia', name:'Aveia em flocos grossos 50g', detail:'Beta-glucana · controla craving FGF21 · ferro · libera lentamente', qty:'50g', tag:'tc'},
+          {id:'pao_f', name:'Pão integral fermentação natural', detail:'IG baixo · folato natural (MTHFR GT) · sem ácido fólico sintético', qty:'1–2 fatias', tag:'tc'},
+          {id:'batata_m', name:'Batata-doce 120g', detail:'IG médio · betacaroteno · pré-treino ideal · ADRB2 CC', qty:'120g', tag:'tc'},
+          ...(loCarb.includes(dayType) ? [] : [{id:'arroz_m', name:'Arroz integral 120g', detail:'Base energética · magnésio · B1', qty:'120g cozido', tag:'tc'}]),
+        ]},
+        {icon:'🥑', title:'Gordura boa', note:'Escolha 1 · absorção D3 e K2', multi:false, items:[
+          {id:'abacate_m', name:'½ Abacate', detail:'Oleico · potássio · folato natural (MTHFR GT) · absorção vitamina D3', qty:'½ un', tag:'tf'},
+          {id:'amendoim_m', name:'Pasta de amendoim integral', detail:'Sem açúcar · proteína + gordura · controla craving FGF21', qty:'30g', tag:'tf'},
+          {id:'azeite_m', name:'Azeite extra virgem', detail:'Oleocanthal antiinflamatório · COL5A1 CT', qty:'1 fio', tag:'tf'},
+        ]},
+        {icon:'🫐', title:'Antiox. matinal — BDNF + COL5A1', note:'Sempre incluir', multi:true, items:[
+          {id:'mirtilo_m', name:'Mirtilo / blueberry 70g', detail:'BDNF CC: amplifica neuroplasticidade · reduz dor muscular · HTR2A', qty:'70g', tag:'tr'},
+          {id:'espinafre_m', name:'Espinafre ou rúcula refogado', detail:'Ferro não-heme (MEIS1 TT) · folato natural (MTHFR GT) · nitrato', qty:'handful', tag:'tf'},
+          {id:'limao_m', name:'Limão espremido', detail:'Vitamina C · absorção de ferro (MEIS1 TT) · cofator colágeno', qty:'½ un', tag:'tf'},
+        ]},
+      ]
+    },
+
+    // ── PRÉ-TREINO — OBRIGATÓRIO ADRB2 CC ──
+    {
+      id:'r2', emoji:'⚡', title:'Pré-treino — OBRIGATÓRIO · ADRB2 CC', time:'14:30–15:00', showFor:treino,
+      groups:[
+        {icon:'🍌', title:'Carbo pré-treino (nunca em jejum!)', note:'Escolha 1–2 · ADRB2 CC', multi:true, items:[
+          {id:'banana_pre', name:'Banana prata', detail:'⚡ ADRB2 CC: potássio · energia rápida · triptofano · anti-câimbra', qty:'1 un', tag:'tc'},
+          {id:'mel_pre', name:'Mel puro 1 colher', detail:'Glicose imediata · controla craving FGF21 com qualidade', qty:'15g', tag:'tc'},
+          {id:'tamara_pre', name:'Tâmaras 3–4 un', detail:'Energia rápida · magnésio · bolso do treino · Z4/Z5', qty:'40g', tag:'tc'},
+          ...(hiCarb.includes(dayType) ? [{id:'malto_pre', name:'Maltodextrina 25–30g', detail:'ADRB2 CC + dia intenso: carboload essencial · diluir em 300ml água', qty:'25–30g', tag:'tc'}] : []),
+        ]},
+        {icon:'💧', title:'Hidratação pré-treino', note:'Obrigatório · COL5A1 CT', multi:true, items:[
+          {id:'agua_pre', name:'Água 400ml', detail:'30 min antes · COL5A1: tendões precisam hidratados', qty:'400ml', tag:'tr'},
+          {id:'coco_pre', name:'Água de coco', detail:'Eletrólitos naturais · potássio · anti-câimbra ACTN3 CC', qty:'200ml', tag:'tr'},
+        ]},
+        ...(dayType === 'prova' ? [{icon:'🏅', title:'Protocolo dia de Prova', note:'5km / 10km específico', multi:true, items:[
+          {id:'beterraba_pv', name:'Suco de beterraba 200ml', detail:'Nitrato → VO2max · ACTN3 CC aeróbico · tomar 2–3h antes', qty:'200ml', tag:'tr'},
+          {id:'cafe_pv', name:'Café 1 xícara (só se habituada)', detail:'CYP1A2 AC: 1 xíc. máx. · 45min antes · NÃO testar em prova', qty:'1 xíc.', tag:'tc'},
+          {id:'sal_pv', name:'Sal marinho ½ col. chá + água', detail:'Sódio pré-prova · eletrólito · câimbra prevention', qty:'2g', tag:'tr'},
+        ]}] : []),
+      ]
+    },
+
+    // ── DURANTE PROVA — 5km e 10km ──
+    ...(dayType === 'prova' ? [{
+      id:'r_prova', emoji:'🏅', title:'Durante a Prova', time:'Em corrida', showFor:['prova'],
+      groups:[
+        {icon:'🧃', title:'Gel energético · ADRB2 CC (manter glicose)', note:'Conforme km', multi:true, items:[
+          {id:'gel_5k', name:'5km — Gel no km 3,5', detail:'SiS Beta Fuel · ADRB2 CC: manter glicemia evita catabolismo · testar antes', qty:'1 gel', tag:'tc'},
+          {id:'gel_10k_a', name:'10km — Gel no km 5', detail:'Primeiro gel · manter ritmo · glicose para ADRB2 CC', qty:'1 gel', tag:'tc'},
+          {id:'gel_10k_b', name:'10km — Gel no km 8,5', detail:'Segundo gel · ACTN3 CC resistência: aproveita o final da prova', qty:'1 gel', tag:'tc'},
+        ]},
+        {icon:'💧', title:'Hidratação em corrida', note:'Frequente · COL5A1', multi:true, items:[
+          {id:'agua_cor', name:'Água em todo posto', detail:'Goles pequenos e frequentes · não esperar sede', qty:'200ml/posto', tag:'tr'},
+          {id:'elet_cor', name:'Eletrólito no km 5 (10km)', detail:'Sódio + potássio + magnésio · câimbras ACTN3 CC', qty:'1 sachê', tag:'tr'},
+        ]},
+      ]
+    }] : []),
+
+    // ── PÓS-TREINO — JANELA 30 MIN ──
+    {
+      id:'r3', emoji:'🔥', title:'Janela pós-treino', time:'17:30–18:00 — 30 min!', showFor:treino,
+      groups:[
+        {icon:'🥩', title:'Proteína pós-treino · ACTN3 CC', note:'Obrigatório — janela 30 min', multi:false, items:[
+          {id:'whey_pos', name:'Whey protein 25g', detail:'ACTN3 CC: síntese muscular rápida · absorção imediata · misturar com malto', qty:'25g', tag:'tp'},
+          {id:'iogurte_pos', name:'Iogurte grego + frutas vermelhas', detail:'Proteína + antioxidante · cálcio COL5A1 · se não tiver whey', qty:'1 pote+80g', tag:'tp'},
+          {id:'frango_pos', name:'Frango 120g', detail:'Proteína completa · B6 · triptofano · alternativa sólida', qty:'120g', tag:'tp'},
+        ]},
+        {icon:'⚡', title:'Carbo pós-treino · reposição glicogênio', note:'ADRB2 CC — repor imediato', multi:false, items:[
+          {id:'malto_pos', name:'Maltodextrina 25–30g', detail:'Reposição imediata · misturar no shake com whey · ADRB2 CC', qty:'25–30g', tag:'tc'},
+          {id:'banana_pos', name:'Banana + mel', detail:'Alternativa natural · rápida absorção · potássio', qty:'1+15g', tag:'tc'},
+          {id:'batata_pos', name:'Batata-doce 120g', detail:'Digestão média · boa para pós treino longo', qty:'120g', tag:'tc'},
+        ]},
+        {icon:'💙', title:'Antiinflamatório pós-treino · COL5A1 CT', note:'Sempre', multi:true, items:[
+          {id:'mirtilo_pos', name:'Mirtilo / blueberry 80g', detail:'BDNF + COL5A1: antioxidante · reduz dor muscular · DOMS', qty:'80g', tag:'tr'},
+          {id:'coco_pos', name:'Água de coco 300ml', detail:'Potássio + sódio · reposição eletrólitos natural', qty:'300ml', tag:'tr'},
+          ...(intenso.includes(dayType) ? [{id:'cereja_pos', name:'Suco de cereja ácida', detail:'Z4/Z5/Prova: anti-inf. extra · melatonina natural · CLOCK AA', qty:'80ml', tag:'tr'}] : []),
+          ...(dayType === 'z45' ? [{id:'melancia_pos', name:'Melancia ou suco', detail:'Citrulina → óxido nítrico → recuperação muscular ACTN3 CC', qty:'300g', tag:'tr'}] : []),
+        ]},
+      ]
+    },
+
+    // ── ALMOÇO ──
+    {
+      id:'r4', emoji:'🍽️', title:'Almoço', time:'13:00', showFor:all,
+      groups:[
+        {icon:'🐟', title:'Proteína principal · FADS2 TT + MEIS1 TT', note:'Escolha 1', multi:false, items:[
+          {id:'salmao', name:'Salmão fresco 150g', detail:'FADS2 TT: DHA+EPA pré-formado · COL5A1 antiinflamatório · 2–3x semana', qty:'150g', tag:'tp'},
+          {id:'sardinha', name:'Sardinha fresca ou em lata 150g', detail:'FADS2 TT: melhor custo-benefício de ômega-3 · vitamina D · cálcio (ossinhos)', qty:'150g', tag:'tp'},
+          {id:'frango_a', name:'Frango grelhado 150g', detail:'Proteína magra base · triptofano (HTR2A GG) · B6 · COL5A1', qty:'150g', tag:'tp'},
+          {id:'figado', name:'Fígado bovino ou de frango', detail:'MEIS1 TT: maior fonte de ferro heme · B12 · folato natural · 1x semana', qty:'120g', tag:'tp'},
+          {id:'ovo_lent', name:'2 Ovos + lentilha cozida', detail:'MTHFR GT: folato natural · MEIS1 TT: ferro não-heme · proteína vegetal', qty:'2+100g', tag:'tp'},
+          {id:'carne', name:'Carne vermelha magra (patinho/filé)', detail:'MEIS1 TT: ferro heme alta biodisponibilidade · ferritina · B12 · 2x semana', qty:'150g', tag:'tp'},
+        ]},
+        {icon:'🌾', title:'Carbo almoço', note:'Escolha 1', multi:false, items:[
+          ...(loCarb.includes(dayType)
+            ? [
+              {id:'arroz_as', name:'Arroz integral 80g', detail:'Porção reduzida · descanso ou Z1', qty:'80g', tag:'tc'},
+              {id:'batata_as', name:'Batata-doce 80g', detail:'IG médio · porção leve · descanso', qty:'80g', tag:'tc'},
+            ]
+            : [
+              {id:'arroz_a', name:'Arroz integral 130g', detail:'Base energética · magnésio · B vitaminas', qty:'130g', tag:'tc'},
+              {id:'batata_a', name:'Batata-doce 130g', detail:'IG médio · betacaroteno · antiinflamatório', qty:'130g', tag:'tc'},
+              {id:'lentilha_a', name:'Lentilha ou grão-de-bico', detail:'MEIS1 TT: ferro + folato natural · proteína vegetal · fibra prebiótica', qty:'100g coz.', tag:'tc'},
+              {id:'mandioca', name:'Mandioca / aipim', detail:'Amido resistente · prebiótico · digestão lenta · potássio', qty:'130g', tag:'tc'},
+            ]
+          ),
+        ]},
+        {icon:'🥦', title:'Vegetais — obrigatório todo almoço', note:'Marque o que comeu', multi:true, items:[
+          {id:'brocolis', name:'Brócolis ou couve-manteiga', detail:'Sulforafano · vitamina C (COL5A1) · folato natural (MTHFR GT) · cálcio', qty:'150g', tag:'tf'},
+          {id:'cenoura', name:'Cenoura', detail:'Betacaroteno · visão · antioxidante', qty:'1 un', tag:'tf'},
+          {id:'beterraba_a', name:'Beterraba crua ou cozida', detail:'Nitrato → VO2max ACTN3 CC · 3–4x semana · 2–3h antes do treino', qty:'50g', tag:'tf'},
+          {id:'rucula_a', name:'Rúcula ou espinafre', detail:'Nitrato · ferro não-heme (MEIS1 TT) · folato natural (MTHFR GT)', qty:'handful', tag:'tf'},
+          {id:'cebola', name:'Cebola roxa', detail:'Quercetina antiinflamatória · reduz dor muscular pós-treino · prebiótico', qty:'½ un', tag:'tf'},
+        ]},
+        {icon:'🫒', title:'Tempero antiinflamatório · COL5A1', note:'Sempre', multi:true, items:[
+          {id:'azeite_a', name:'Azeite extra virgem', detail:'Oleocanthal · usar a frio após cozimento · COL5A1 CT', qty:'1 fio', tag:'tf'},
+          {id:'alho_a', name:'Alho fresco', detail:'Alicina · imunidade · ↑ absorção de ferro (MEIS1 TT) · pressão arterial', qty:'1–2 dentes', tag:'tf'},
+          {id:'limao_a', name:'Limão sobre vegetais ou peixe', detail:'Vitamina C · absorção de ferro não-heme (MEIS1 TT) · cofator colágeno', qty:'½ un', tag:'tf'},
+          {id:'curcuma_a', name:'Cúrcuma + pimenta-do-reino', detail:'Curcumina + piperina (absorção 2000% maior) · COL5A1 · MAOA', qty:'½ col.', tag:'tr'},
+          {id:'gengibre_a', name:'Gengibre ralado ou em pó', detail:'Gingeróis: reduz DOMS 25% · COL5A1 CT · anti-inflamatório natural', qty:'½ col.', tag:'tr'},
+        ]},
+      ]
+    },
+
+    // ── JANTAR ──
+    {
+      id:'r5', emoji:'🌙', title:'Jantar', time:'20:00–21:00', showFor:all,
+      groups:[
+        {icon:'🐟', title:'Proteína jantar · FADS2 TT', note:'Escolha 1', multi:false, items:[
+          {id:'peixe_j', name:'Peixe (salmão/sardinha/cavala) 150g', detail:'FADS2 TT: DHA+EPA direto · COL5A1 · ômega-3 noturno antiinflamatório', qty:'150g', tag:'tp'},
+          {id:'atum_j', name:'Atum em água 1–2 latas', detail:'Proteína rápida · ômega-3 · prático · máx 3x semana (mercúrio)', qty:'1–2 latas', tag:'tp'},
+          {id:'frango_j', name:'Frango 150g', detail:'Triptofano → melatonina (CLOCK AA · sono vespertino)', qty:'150g', tag:'tp'},
+          {id:'peru_j', name:'Peito de peru 150g', detail:'Maior teor de triptofano entre as carnes · CLOCK AA + HTR2A GG', qty:'150g', tag:'tp'},
+          {id:'ovo_grao', name:'Ovos + grão-de-bico ou feijão', detail:'MTHFR GT: folato natural · MEIS1 TT: ferro · proteína vegetal', qty:'2+80g', tag:'tp'},
+        ]},
+        {icon:'🌾', title:'Carbo jantar', note:'Escolha 1', multi:false, items:[
+          ...(loCarb.includes(dayType)
+            ? [{id:'arroz_js', name:'Arroz integral 80g', detail:'Porção reduzida · descanso', qty:'80g', tag:'tc'}]
+            : [
+              {id:'arroz_j', name:'Arroz integral 130g', detail:'Base energética · magnésio · sono', qty:'130g', tag:'tc'},
+              {id:'massa_j', name:'Macarrão integral ou sêmola 150g', detail:'Pré-prova: 200g · carboload · SEM ácido fólico (MTHFR GT)', qty:'150g', tag:'tc'},
+              {id:'quinoa_j', name:'Quinoa', detail:'Proteína completa · ferro · magnésio · zinco · todos aminoácidos', qty:'100g coz.', tag:'tc'},
+            ]
+          ),
+        ]},
+        {icon:'🥦', title:'Vegetais jantar', note:'Sempre', multi:true, items:[
+          {id:'veg_j1', name:'Brócolis, couve ou abobrinha', detail:'Vitamina C noturna (COL5A1) · fibra · digestão leve para o sono', qty:'150g', tag:'tf'},
+          {id:'tomate_j', name:'Tomate cozido com azeite', detail:'Licopeno ativo com calor · antioxidante · vitamina C', qty:'1 un', tag:'tf'},
+        ]},
+        {icon:'🍵', title:'Ritual noturno · CLOCK AA', note:'Obrigatório pré-sono', multi:true, items:[
+          {id:'cha_j', name:'Chá de camomila + melissa', detail:'Apigenina (GABA natural) + ácido rosmarínico · CLOCK AA: sono vespertino', qty:'1 xíc.', tag:'tr'},
+          {id:'kiwi_j', name:'Kiwi 1–2 unidades', detail:'Serotonina natural · vitamina C (COL5A1) · melhora qualidade do sono', qty:'1–2 un', tag:'tr'},
+        ]},
+      ]
+    },
+
+    // ── PRÉ-SONO — PROTOCOLO CLOCK AA + COL5A1 ──
+    {
+      id:'r6', emoji:'😴', title:'Protocolo pré-sono', time:'23:00–00:00', showFor:all,
+      groups:[
+        {icon:'🥛', title:'Caseína pré-sono · CLOCK AA', note:'Síntese proteica durante o sono', multi:false, items:[
+          {id:'iog_sono', name:'Iogurte grego natural 200g', detail:'CLOCK AA: caseína lenta durante sono · cálcio COL5A1 · probiótico', qty:'200g', tag:'tp'},
+          {id:'cott_sono', name:'Cottage 150g', detail:'Alternativa ao iogurte · mesma função · cálcio', qty:'150g', tag:'tp'},
+        ]},
+        {icon:'🌰', title:'Magnésio + selênio + colágeno natural', note:'COL5A1 CT + CLOCK AA', multi:true, items:[
+          {id:'cast_sono', name:'Mix castanhas 30g (castanha-do-pará, nozes, amêndoas)', detail:'Selênio (1–2 castanhas-do-pará cobrem a meta) · magnésio · vitamina E', qty:'30g', tag:'tf'},
+          {id:'chia_sono', name:'Chia ou linhaça 1 col. sopa', detail:'Ômega-3 ALA · fibra gel (microbiota) · cálcio vegetal', qty:'10g', tag:'tf'},
+        ]},
+        {icon:'🍒', title:'Melatonina natural · CLOCK AA', note:'Protocolo sono vespertino', multi:true, items:[
+          {id:'cereja_sono', name:'Suco de cereja ácida concentrado', detail:'CLOCK AA: melatonina natural → regula ritmo circadiano · anti-inf. noturno', qty:'30–50ml', tag:'tr'},
+          ...(dayType === 'descanso' || dayType === 'z1' ? [{id:'cha_sono', name:'Chá de gengibre', detail:'GABA natural · antiinflamatório · COL5A1 · relaxamento muscular', qty:'1 xíc.', tag:'tr'}] : []),
+        ]},
+      ]
+    },
+
+  ].filter(s => s.showFor.includes(dayType));
+}
+
+// ══════════════════════════════════════════════════════════
+//  SUPLEMENTOS — baseados nos genes da Brune
+// ══════════════════════════════════════════════════════════
+function getSupplements(dayType) {
+  const boostAnti = ['z45','z1','descanso','prova'];
+  const hasPos    = ['prova','z45','z23','z1','forca'];
+
+  return [
+    {id:'s1', emoji:'🌅', title:'Ao acordar — ~10:30 (em jejum)', items:[
+      {id:'probiotico', name:'Probiótico (Lactobacillus + Bifidobacterium)', dose:'1 cápsula · estômago vazio', time:'Microbiota saudável = absorção máxima de ferro e folato (MEIS1 TT + MTHFR GT)', highlight:'normal', hlLabel:'SEMPRE'},
+    ]},
+    {id:'s2', emoji:'🍳', title:'Com refeição 1 — ~10:45 (com gordura)', items:[
+      {id:'d3k2', name:'Vitamina D3 3000–4000 UI + K2 100mcg', dose:'2 cápsulas D3 + 1 K2', time:'COM abacate ou azeite (lipossolúvel) · COL5A1 CT: tendões + ossos', highlight:'normal', hlLabel:'SEMPRE'},
+      {id:'omega3', name:'Ômega-3 EPA+DHA 2g', dose:'2 cápsulas (2g total EPA+DHA)', time:'FADS2 TT: não converte ALA vegetal · fonte marinha obrigatória · COL5A1', highlight:boostAnti.includes(dayType)?'boost':'normal', hlLabel:boostAnti.includes(dayType)?'⬆ REFORÇAR HOJE':'SEMPRE'},
+      {id:'complexob', name:'Complexo B Metilado (5-MTHF + Metilcobalamina)', dose:'1 cápsula · metilfolato 400–800mcg + B12 metil', time:'MTHFR GT: enzima 30% menos eficiente · NUNCA ácido fólico sintético', highlight:'normal', hlLabel:'SEMPRE'},
+      {id:'vitc_m', name:'Vitamina C 500mg', dose:'500mg · manhã', time:'Cofator colágeno (COL5A1 CT) · absorção ferro (MEIS1 TT) · antioxidante', highlight:'normal', hlLabel:'SEMPRE'},
+    ]},
+    {id:'s3', emoji:'🏋️', title:'Pré-treino — 30 min antes', items:[
+      {id:'colageno', name:'Colágeno Hidrolisado 10g + Vitamina C 500mg', dose:'10g colágeno + 500mg vit. C', time:'COL5A1 CT: OBRIGATÓRIO · 30 min antes do treino · tendões e ligamentos', highlight:hasPos.includes(dayType)?'boost':'skip', hlLabel:hasPos.includes(dayType)?'⬆ COL5A1 — PRIORIDADE':'PULAR HOJE'},
+    ]},
+    {id:'s4', emoji:'⚡', title:'Pós-treino — dentro de 30 min', items:[
+      {id:'creatina', name:'Creatina Monohidratada 3–5g', dose:'3–5g pós-treino com água', time:'Mesmo ACTN3 CC (resistência) · repete esforços Z4/Z5 · recuperação', highlight:hasPos.includes(dayType)?'normal':'skip', hlLabel:hasPos.includes(dayType)?'SEMPRE':'PULAR'},
+      {id:'curcuma_s', name:'Cúrcuma + Piperina 500mg', dose:'500mg curcumina + piperina', time:'COL5A1 CT: antiinflamatório pós-treino · MAOA: reduz cortisol · com refeição', highlight:boostAnti.includes(dayType)?'boost':'normal', hlLabel:boostAnti.includes(dayType)?'⬆ REFORÇAR HOJE':'NORMAL'},
+    ]},
+    {id:'s5', emoji:'🌙', title:'Pré-sono — 23:00', items:[
+      {id:'magnesio', name:'Magnésio Bisglicinato 300–400mg', dose:'2 cápsulas (300–400mg)', time:'CLOCK AA: sono vespertino sensível · câimbras ACTN3 CC · relaxamento muscular', highlight:boostAnti.includes(dayType)?'boost':'normal', hlLabel:boostAnti.includes(dayType)?'⬆ PRIORIDADE CLOCK AA':'SEMPRE'},
+      {id:'ashwa', name:'Ashwagandha KSM-66 300–600mg', dose:'300–600mg', time:'MAOA + HTR2A GG: reduz cortisol · estresse amplificado · sono profundo', highlight:'normal', hlLabel:'SEMPRE'},
+    ]},
+    ...(dayType === 'prova' ? [{id:'s_prova', emoji:'🏅', title:'Específico Prova (5km / 10km)', items:[
+      {id:'elet_prova', name:'Eletrólito completo (Na + K + Mg)', dose:'1 sachê 30 min antes + 1 durante (km 5)', time:'Câimbras ACTN3 CC · sódio pré-prova · potássio', highlight:'boost', hlLabel:'⬆ PROVA ESSENCIAL'},
+      {id:'gel_prova', name:'Gel SiS Beta Fuel ou similar', dose:'1 gel (5km: km 3,5) · 2 géis (10km: km 5 + km 8,5)', time:'ADRB2 CC: manter glicose é obrigatório · testar no treino antes', highlight:'boost', hlLabel:'⬆ ADRB2 CC — OBRIGATÓRIO'},
+      {id:'beter_prova', name:'Suco de Beterraba concentrado 200ml', dose:'200ml · 2–3h antes da largada', time:'Nitrato → VO2max · diferencial ACTN3 CC aeróbico · 3–4x semana geral', highlight:'boost', hlLabel:'⬆ DIFERENCIAL GENÉTICO'},
+    ]}] : []),
+    ...(dayType === 'descanso' ? [{id:'s_desc', emoji:'😴', title:'Específico Descanso — recuperação máxima', items:[
+      {id:'ferro_desc', name:'Ferro bisglicinato (se ferritina <50 ng/mL)', dose:'Conforme orientação médica · com vitamina C', time:'MEIS1 TT: ferritina baixa → Sínd. Pernas Inquietas · NÃO suplementar sem exame', highlight:'boost', hlLabel:'⬆ VERIFICAR FERRITINA'},
+      {id:'colageno_desc', name:'Caldo de osso caseiro', dose:'200–300ml', time:'COL5A1 CT: colágeno tipo I e II biodisponível · glicina · prolina · tendões', highlight:'boost', hlLabel:'⬆ COL5A1 DESCANSO'},
+    ]}] : []),
+  ];
+}
+
+// ══════════════════════════════════════════════════════════
+//  LISTA DE EVITAR — gene por gene
+// ══════════════════════════════════════════════════════════
+const EVITAR_DATA = [
+  {
+    icon:'🧬', title:'Ácido Fólico Sintético', why:'MTHFR GT — evitar completamente',
+    items:[
+      {name:'Farinhas enriquecidas (trigo e milho)', detail:'No Brasil, enriquecimento com ácido fólico é obrigatório por lei. MTHFR GT: enzima 30–40% menos eficiente — ácido fólico não metabolizado acumula no sangue (UMFA) e prejudica a metilação', gene:'MTHFR GT'},
+      {name:'Pão de forma branco industrializado', detail:'Enriquecido com ácido fólico sintético + farinha refinada (IG alto + craving FGF21). Duplo problema. Trocar por fermentação natural integral', gene:'MTHFR GT + FGF21'},
+      {name:'Cereais matinais industrializados', detail:'A maioria é enriquecida com ácido fólico. Verificar rótulo: "ácido fólico" ou "folato" na lista de ingredientes. Inclui granola industrializada', gene:'MTHFR GT'},
+      {name:'Barrinhas de proteína industriais', detail:'Verificar rótulo — muitas contêm ácido fólico. Preferir versões sem enriquecimento ou fazer em casa com aveia, pasta de amendoim e mel', gene:'MTHFR GT'},
+      {name:'Multivitamínicos genéricos', detail:'Quase todos contêm ácido fólico sintético. Usar exclusivamente complexo B metilado (5-MTHF + metilcobalamina) conforme já suplementa', gene:'MTHFR GT'},
+      {name:'Biscoitos, bolachas e massas industriais', detail:'Produzidos com farinha enriquecida no Brasil. Verificar sempre o rótulo. Exceção: massas italianas importadas (Barilla, Voiello) geralmente não são enriquecidas', gene:'MTHFR GT'},
+    ]
+  },
+  {
+    icon:'🌙', title:'Cafeína após 14h', why:'CYP1A2 AC + CLOCK AA — efeito dobrado',
+    items:[
+      {name:'Café após 14h', detail:'CYP1A2 AC: meia-vida da cafeína de 6–8h. Café às 16h = cafeína ativa às 22h–24h. CLOCK AA: sono vespertino já sensível. Combinação = sono fragmentado garantido', gene:'CYP1A2 AC + CLOCK AA'},
+      {name:'Chá preto e chá mate à tarde/noite', detail:'Contêm cafeína e teofilina. Mesmo impacto do café para CYP1A2 AC. Trocar por camomila, melissa ou chá de gengibre após 14h', gene:'CYP1A2 AC'},
+      {name:'Refrigerantes com cafeína (Coca-Cola, Pepsi, etc.)', detail:'Cafeína + ácido fosfórico (compete com absorção de cálcio = pior para COL5A1 CT) + açúcar ou adoçante (ativa TAS1R2 GG). Triplo problema', gene:'CYP1A2 AC + COL5A1 + TAS1R2'},
+      {name:'Energéticos (Red Bull, Monster, Prime, etc.)', detail:'Cafeína alta + taurina + corantes + conservantes. Para CYP1A2 AC + CLOCK AA: meia-vida amplificada. Nunca como pré-treino vespertino', gene:'CYP1A2 AC + CLOCK AA'},
+      {name:'Pré-treinos com cafeína à tarde', detail:'Se treina 15h–18h (cronotipo ideal CLOCK AA), pré-treino com cafeína estará circulando na hora de dormir. Usar malto + banana + colágeno como pré-treino natural', gene:'CYP1A2 AC + CLOCK AA'},
+      {name:'Chocolate amargo em excesso à tarde/noite', detail:'30g de chocolate 70% = 20–25mg de cafeína. Pequena quantidade pela manhã: ok. Após 15h e em grande quantidade: não', gene:'CYP1A2 AC'},
+    ]
+  },
+  {
+    icon:'🍬', title:'Açúcar Refinado e Ultraprocessados', why:'FGF21 AG + TAS1R2 GG — craving genético',
+    items:[
+      {name:'Açúcar branco refinado', detail:'FGF21 AG + TAS1R2 GG: duplo receptor de doce supersensível cria ciclo vicioso. Açúcar dispara dopamina com resposta aumentada geneticamente → pede mais açúcar. Substituir por mel, tâmaras, banana', gene:'FGF21 AG + TAS1R2 GG'},
+      {name:'Refrigerantes e sucos industrializados', detail:'Frutose de alta concentração sem fibra. TAS1R2 GG: o sabor doce intenso mantém o craving ativo sem saciar de verdade. Mesmo versões light/zero ativam TAS1R2', gene:'TAS1R2 GG + FGF21'},
+      {name:'Adoçantes artificiais (aspartame, sucralose, sacarina)', detail:'TAS1R2 GG: os receptores de doce são ativados mesmo por adoçantes artificiais, mantendo o craving sem caloria real. Pior dos mundos: craving sem saciedade', gene:'TAS1R2 GG'},
+      {name:'Doces industrializados (bala, chocolate ao leite, wafer)', detail:'Açúcar + gordura trans ou ruim + ácido fólico em muitos casos. FGF21 AG: especialmente perigoso em momentos de estresse ou cansaço — buscar alternativas naturais', gene:'FGF21 AG + MTHFR GT'},
+      {name:'Farinha branca e pão branco', detail:'IG muito alto → pico de insulina → queda de glicemia → craving disparado em 2–3h. FGF21 AG: amplifica esse ciclo. Trocar por integrais e fermentação natural', gene:'FGF21 AG + TAS1R2 GG'},
+      {name:'Fast food e comida de delivery de baixa qualidade', detail:'Óleo de fritura reutilizado (trans) + sódio alto + farinha branca + ácido fólico sintético nos pães. Para MTHFR GT + FGF21 AG: ativa o craving e entrega ácido fólico sintético. Minimizar ao máximo', gene:'MTHFR GT + FGF21 + COL5A1'},
+    ]
+  },
+  {
+    icon:'🫒', title:'Óleos Vegetais Inflamatórios', why:'FADS2 TT — ômega-6 amplificado',
+    items:[
+      {name:'Óleo de girassol e óleo de milho', detail:'FADS2 TT: conversão aumentada de ômega-6 linoleico em ácido araquidônico (AA), que é pró-inflamatório. Excesso → inflamação sistêmica → pior para COL5A1 CT', gene:'FADS2 TT + COL5A1 CT'},
+      {name:'Óleo de soja refinado', detail:'Alto ômega-6. Presente em quase tudo industrializado. Para FADS2 TT o impacto inflamatório é maior do que em pessoas com conversão normal. Verificar rótulos', gene:'FADS2 TT'},
+      {name:'Óleo de canola refinado em excesso', detail:'Embora tenha ômega-3, o processo de refino destrói os benefícios. O ômega-6 residual ainda é convertido mais eficientemente para AA por FADS2 TT', gene:'FADS2 TT'},
+      {name:'Margarina e gordura vegetal hidrogenada', detail:'Ácidos graxos trans (mesmo versões sem trans parcialmente têm vestígios) + ômega-6 alto. Pró-inflamatória. Substituir por ghee, azeite ou manteiga de qualidade', gene:'FADS2 TT + COL5A1 CT'},
+      {name:'Batata frita e frituras em óleo de fritura reutilizado', detail:'Oxidação do óleo = compostos altamente inflamatórios. FADS2 TT amplifica o impacto. COL5A1 CT: inflamação crônica enfraquece tendões', gene:'FADS2 TT + COL5A1 CT'},
+    ]
+  },
+  {
+    icon:'🍺', title:'Álcool', why:'RASGRF2 AG + CLOCK AA + CYP1A2 AC',
+    items:[
+      {name:'Álcool em períodos de estresse', detail:'RASGRF2 AG: circuito de recompensa ao álcool ativado com mais intensidade sob estresse. Semanas de treino pesado, sono ruim ou pressão emocional são exatamente quando o risco aumenta', gene:'RASGRF2 AG'},
+      {name:'Álcool pré-sono', detail:'CLOCK AA: álcool fragmenta o sono vespertino que já é sensível. Um copo de vinho à noite pode comprometer completamente a recuperação muscular noturna e a caseína do iogurte grego', gene:'CLOCK AA + ACTN3 CC'},
+      {name:'Álcool após treino intenso', detail:'CYP1A2 AC: metabolismo mais lento de álcool e cafeína. Após Z4/Z5 ou prova, o álcool compete com a recuperação muscular e prejudica síntese proteica nas 24–48h seguintes', gene:'CYP1A2 AC + ACTN3 CC'},
+      {name:'Álcool frequente (mais de 2x por semana)', detail:'Reduz absorção de vitaminas do complexo B — especialmente crítico para MTHFR GT que já tem metabolismo reduzido. Prejudica sono CLOCK AA. Aumenta inflamação (COL5A1 CT)', gene:'MTHFR GT + CLOCK AA + COL5A1'},
+    ]
+  },
+  {
+    icon:'🏃', title:'Treinar em Jejum', why:'ADRB2 CC — catabolismo aumentado',
+    items:[
+      {name:'Correr sem comer nada antes', detail:'ADRB2 CC: receptor beta-2 adrenérgico — sem carboidrato disponível, o desempenho cai significativamente e o catabolismo muscular (degradação de proteína muscular como combustível) aumenta. Não é frescura: é bioquímica', gene:'ADRB2 CC'},
+      {name:'Treino de força em jejum', detail:'Mesma lógica: ADRB2 CC precisa de glicose disponível para contrair o músculo com eficiência. Sempre comer carbo 30–45 min antes, mesmo que pequeno (banana + mel já resolve)', gene:'ADRB2 CC'},
+      {name:'Protocolos de jejum intermitente rígido + treino', detail:'Jejum 16:8 pode ser adaptado desde que o treino caia FORA da janela de jejum. Para ADRB2 CC: o momento do treino DEVE ter carbo pré-disponível. Consultar nutricionista esportivo', gene:'ADRB2 CC'},
+    ]
+  },
+  {
+    icon:'💊', title:'Suplementos com Ácido Fólico Comum', why:'MTHFR GT — usar sempre metilado',
+    items:[
+      {name:'Ácido fólico comum em suplementos', detail:'MTHFR GT: a enzima que converte ácido fólico sintético em folato ativo funciona 30–40% menos eficiente. O ácido fólico não metabolizado acumula como UMFA e prejudica a metilação', gene:'MTHFR GT'},
+      {name:'Vitaminas pré-natais genéricas', detail:'Quase todas usam ácido fólico sintético. Em caso de gravidez futura, usar exclusivamente 5-MTHF (metilfolato) conforme orientação médica', gene:'MTHFR GT'},
+      {name:'Suplementos de soja isolada em excesso', detail:'Fitoestrógenos em quantidade podem ser disruptores hormonais. Edamame, tofu e miso ocasionalmente: ok. Proteína isolada de soja como suplemento principal: não', gene:'Hormonal'},
+    ]
+  },
+  {
+    icon:'🦴', title:'Impacto nos Tendões', why:'COL5A1 CT — proteção obrigatória',
+    items:[
+      {name:'Refrigerante (qualquer tipo)', detail:'Ácido fosfórico compete com absorção de cálcio e fósforo → ossos e tendões mais fracos. COL5A1 CT: a estrutura do colágeno já tem risco aumentado, sem precisar de mais impacto', gene:'COL5A1 CT'},
+      {name:'Excesso de açúcar (glicação)', detail:'Açúcar em excesso glica proteínas — incluindo o colágeno dos tendões e ligamentos. COL5A1 CT: tendões com estrutura de colágeno alterada + glicação = risco de lesão ampliado', gene:'COL5A1 CT + FGF21 AG'},
+      {name:'Aumentar volume de corrida >10% por semana', detail:'COL5A1 CT: regra de ouro é nunca subir mais de 10% de km por semana. Tendões adaptam mais devagar que músculos. Não pular o aquecimento — 10–15 min é obrigatório', gene:'COL5A1 CT'},
+      {name:'Ultraprocessados pró-inflamatórios', detail:'Inflamação sistêmica crônica enfraquece a estrutura do colágeno. Para COL5A1 CT, estado inflamatório constante é o caminho mais rápido para lesão de tendão ou ligamento', gene:'COL5A1 CT + FADS2 TT'},
+    ]
+  },
+];
+
+// ══════════════════════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════════════════════
+const SK = 'brune_athlete_v1';
+const HK = 'brune_hist_v1';
+
+let state = {
+  dayId: getDayId(),
+  dayType: 'z23',
+  checked: {},
+  customItems: {},
+  water: 0,
+  treino: { tipo: null, duracao: 0, concluido: false },
+  sono: 0,
+};
+let history = [];
+
+function getDayId() {
+  const now = new Date();
+  if (now.getHours() < 4) now.setDate(now.getDate() - 1);
+  return now.toISOString().slice(0,10);
+}
+
+function loadState() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(SK)||'null');
+    if (saved && saved.dayId === getDayId()) { state = saved; return; }
+    if (saved && saved.dayId !== getDayId() && Object.keys(saved.checked||{}).length > 0) {
+      history = loadHistory(); saveReport(saved); saveHistory();
+    }
+  } catch(e) {}
+}
+
+function saveState() {
+  state.dayId = getDayId();
+  try { localStorage.setItem(SK, JSON.stringify(state)); } catch(e) {}
+}
+
+function loadHistory() {
+  try { return JSON.parse(localStorage.getItem(HK)||'[]'); } catch(e) { return []; }
+}
+function saveHistory() {
+  try { localStorage.setItem(HK, JSON.stringify(history)); } catch(e) {}
+}
+
+// ══════════════════════════════════════════════════════════
+//  DAY TYPE RENDER
+// ══════════════════════════════════════════════════════════
+function renderDtypeSelector() {
+  const wrap = document.getElementById('dtype-selector');
+  wrap.innerHTML = '';
+  Object.values(DAY_TYPES).forEach(dt => {
+    const btn = document.createElement('div');
+    btn.className = 'dtype-btn' + (state.dayType === dt.id ? ' active' : '');
+    btn.style.setProperty('--day-color', dt.color);
+    btn.style.setProperty('--day-rgb', dt.rgb);
+    btn.innerHTML = `<div class="dt-emoji">${dt.emoji}</div><div class="dt-label">${dt.label}</div>`;
+    btn.addEventListener('click', () => {
+      state.dayType = dt.id;
+      saveState();
+      renderDtypeSelector();
+      renderDayBanner();
+      renderAlimentacao();
+      renderSuplem();
+    });
+    wrap.appendChild(btn);
+  });
+}
+
+function renderDayBanner() {
+  const dt = DAY_TYPES[state.dayType];
+  const banner = document.getElementById('day-banner');
+  banner.style.background = `rgba(${dt.rgb},.07)`;
+  banner.style.border = `1px solid rgba(${dt.rgb},.2)`;
+  banner.innerHTML = `
+    <div class="db-top">
+      <div class="db-emoji">${dt.emoji}</div>
+      <div class="db-title" style="color:${dt.color}">${dt.label}</div>
+      <div class="db-macros">
+        <div class="db-macro">Carbo: <span style="color:${dt.color}">${dt.macros.carbo}</span></div>
+        <div class="db-macro">Prot: <span style="color:${dt.color}">${dt.macros.prot}</span></div>
+      </div>
+    </div>
+    <div class="db-focus">${dt.focus}</div>
+  `;
+}
+
+// ══════════════════════════════════════════════════════════
+//  ALIMENTAÇÃO RENDER
+// ══════════════════════════════════════════════════════════
+function renderAlimentacao() {
+  const content = document.getElementById('alimentacao-content');
+  content.innerHTML = '';
+  const menu = getMenu(state.dayType);
+
+  menu.forEach(section => {
+    const sh = document.createElement('div');
+    sh.className = 'sh';
+    sh.innerHTML = `<span class="sh-emoji">${section.emoji}</span><span class="sh-title">${section.title}</span><span style="font-family:'DM Mono',monospace;font-size:9px;color:var(--muted);margin-left:4px">${section.time}</span>`;
+    content.appendChild(sh);
+
+    section.groups.forEach(group => {
+      const cg = document.createElement('div');
+      cg.className = 'cg';
+      cg.innerHTML = `<div class="cg-head"><span class="cg-icon">${group.icon}</span><span class="cg-title">${group.title}</span><span class="cg-note">${group.note}</span></div>`;
+      const cgItems = document.createElement('div');
+      cgItems.className = 'cg-items';
+
+      group.items.forEach(item => {
+        const key = section.id + '_' + item.id;
+        const done = !!state.checked[key];
+        const el = document.createElement('div');
+        el.className = 'ci' + (done ? ' done' : '');
+        el.innerHTML = `
+          <div class="cbox"><span class="cmark">✓</span></div>
+          <div class="ci-body">
+            <div class="ci-name">${item.name}</div>
+            <div class="ci-detail">${item.detail}</div>
+          </div>
+          <div class="ci-qty">${item.qty}</div>
+        `;
+        el.addEventListener('click', () => {
+          if (!group.multi && !state.checked[key]) {
+            group.items.forEach(it => { delete state.checked[section.id + '_' + it.id]; });
+            cgItems.querySelectorAll('.ci').forEach(e => e.classList.remove('done'));
+          }
+          if (state.checked[key]) delete state.checked[key];
+          else state.checked[key] = true;
+          el.classList.toggle('done', !!state.checked[key]);
+          saveState(); updateScore();
+        });
+        cgItems.appendChild(el);
+      });
+
+      // Custom inputs
+      const customKey = section.id + '_' + group.title;
+      const customs = state.customItems[customKey] || [];
+      const customWrap = document.createElement('div');
+
+      customs.forEach((txt, ci) => {
+        const ckey = customKey + '_custom_' + ci;
+        const cdone = !!state.checked[ckey];
+        const cel = document.createElement('div');
+        cel.className = 'custom-item ci' + (cdone ? ' done' : '');
+        cel.innerHTML = `<div class="cbox"><span class="cmark">✓</span></div><div class="ci-body"><div class="ci-name">${txt}</div></div><div class="custom-del" data-ckey="${ckey}" data-ck="${customKey}" data-ci="${ci}">✕</div>`;
+        cel.addEventListener('click', (e) => {
+          if (e.target.classList.contains('custom-del')) return;
+          if (state.checked[ckey]) delete state.checked[ckey];
+          else state.checked[ckey] = true;
+          cel.classList.toggle('done', !!state.checked[ckey]);
+          saveState(); updateScore();
+        });
+        cel.querySelector('.custom-del').addEventListener('click', (e) => {
+          e.stopPropagation();
+          state.customItems[customKey].splice(ci, 1);
+          delete state.checked[ckey];
+          saveState(); renderAlimentacao();
+        });
+        customWrap.appendChild(cel);
+      });
+
+      const customRow = document.createElement('div');
+      customRow.className = 'custom-row';
+      const inp = document.createElement('input');
+      inp.className = 'custom-input'; inp.placeholder = '+ Adicionar outro...'; inp.type = 'text';
+      const addBtn = document.createElement('div');
+      addBtn.className = 'custom-add'; addBtn.textContent = 'ADD';
+      addBtn.addEventListener('click', () => {
+        const val = inp.value.trim();
+        if (!val) return;
+        if (!state.customItems[customKey]) state.customItems[customKey] = [];
+        state.customItems[customKey].push(val);
+        inp.value = '';
+        saveState(); renderAlimentacao();
+      });
+      inp.addEventListener('keydown', e => { if (e.key === 'Enter') addBtn.click(); });
+      customRow.appendChild(inp); customRow.appendChild(addBtn);
+      customWrap.appendChild(customRow);
+      cgItems.appendChild(customWrap);
+      cg.appendChild(cgItems);
+      content.appendChild(cg);
+    });
+  });
+}
+
+// ══════════════════════════════════════════════════════════
+//  SUPLEMENTOS RENDER
+// ══════════════════════════════════════════════════════════
+function renderSuplem() {
+  const content = document.getElementById('suplem-content');
+  content.innerHTML = '';
+  const supps = getSupplements(state.dayType);
+
+  supps.forEach(section => {
+    const sh = document.createElement('div');
+    sh.className = 'sh';
+    sh.innerHTML = `<span class="sh-emoji">${section.emoji}</span><span class="sh-title">${section.title}</span>`;
+    content.appendChild(sh);
+
+    const wrap = document.createElement('div');
+    section.items.forEach(item => {
+      const key = 'sup_' + item.id;
+      const done = !!state.checked[key];
+      const hlClass = item.highlight === 'boost' ? 'hl-boost' : item.highlight === 'skip' ? 'hl-skip' : 'hl-normal';
+      const el = document.createElement('div');
+      el.className = 'si' + (done ? ' done' : '');
+      el.innerHTML = `
+        <div class="cbox"><span class="cmark">✓</span></div>
+        <div class="si-body">
+          <div class="si-name">${item.name}</div>
+          <div class="si-dose">${item.dose}</div>
+          <div class="si-time">${item.time}</div>
+          <span class="si-highlight ${hlClass}">${item.hlLabel}</span>
+        </div>
+      `;
+      el.addEventListener('click', () => {
+        if (state.checked[key]) delete state.checked[key];
+        else state.checked[key] = true;
+        el.classList.toggle('done', !!state.checked[key]);
+        saveState(); updateScore();
+      });
+      wrap.appendChild(el);
+    });
+    content.appendChild(wrap);
+  });
+}
+
+// ══════════════════════════════════════════════════════════
+//  TREINO RENDER
+// ══════════════════════════════════════════════════════════
+function renderTreino() {
+  const content = document.getElementById('treino-content');
+  content.innerHTML = '';
+
+  // Tipo de treino
+  const tipos = document.createElement('div');
+  tipos.className = 'tc';
+  const TIPOS = [
+    {id:'z1',  label:'Z1 — Regenerativo', color:'var(--sage)', sub:'Pace fácil · conversa fluida · ACTN3 CC: aeróbico base'},
+    {id:'z2',  label:'Z2 — Aeróbico Base', color:'var(--blue)', sub:'Pace controlado · onde ACTN3 CC brilha · lipólise máxima'},
+    {id:'z3',  label:'Z3 — Tempo', color:'var(--gold)', sub:'Pace moderado · limiar aeróbico · frases curtas'},
+    {id:'z45', label:'Z4/Z5 — Intenso', color:'var(--red)', sub:'Pace alto · COL5A1: aquecimento obrigatório 15 min'},
+    {id:'edu', label:'Educativos + Técnica', color:'var(--rose)', sub:'Mecânica de corrida · ativação · COL5A1 prevenção'},
+    {id:'for', label:'Força / Musculação', color:'var(--purple)', sub:'12–15 reps (ACTN3 CC resistência) · não 1–5 reps explosivas'},
+    {id:'mob', label:'Mobilidade / Yoga', color:'var(--sage)', sub:'COL5A1 CT: flexibilidade tendões · recuperação ativa'},
+    {id:'des', label:'Descanso / Passeio', color:'var(--muted)', sub:'Recuperação passiva · CLOCK AA: dormir cedo'},
+  ];
+
+  tipos.innerHTML = `<div class="tc-head"><span style="font-size:18px">🏃</span><span class="tc-title">Tipo de Treino</span></div>`;
+  const tipoGrid = document.createElement('div');
+  tipoGrid.style.cssText = 'display:flex;flex-direction:column;gap:7px';
+  TIPOS.forEach(t => {
+    const btn = document.createElement('div');
+    btn.style.cssText = `padding:10px 12px;background:${state.treino.tipo===t.id?'rgba(212,96,122,.1)':'var(--s2)'};border:1.5px solid ${state.treino.tipo===t.id?'var(--rose)':'var(--border2)'};border-radius:9px;cursor:pointer;transition:all .2s`;
+    btn.innerHTML = `<div style="font-family:'Syne',sans-serif;font-size:12px;font-weight:700;color:${state.treino.tipo===t.id?'var(--rose)':t.color}">${t.label}</div><div style="font-size:11px;color:var(--dim);margin-top:2px">${t.sub}</div>`;
+    btn.addEventListener('click', () => {
+      state.treino.tipo = t.id;
+      saveState(); renderTreino();
+    });
+    tipoGrid.appendChild(btn);
+  });
+  tipos.appendChild(tipoGrid);
+  content.appendChild(tipos);
+
+  // Duração
+  const dur = document.createElement('div');
+  dur.className = 'tc';
+  dur.innerHTML = `
+    <div class="tc-head"><span style="font-size:18px">⏱️</span><span class="tc-title">Duração do Treino</span></div>
+    <div class="dur-row">
+      <div class="dur-lbl">MINUTOS</div>
+      <div class="stepper">
+        <button class="step-btn" onclick="changeDur(-5)">−</button>
+        <div class="step-val" id="dur-val">${state.treino.duracao || 0} min</div>
+        <button class="step-btn" onclick="changeDur(5)">+</button>
+      </div>
+    </div>
+  `;
+  content.appendChild(dur);
+
+  // Sono
+  const sono = document.createElement('div');
+  sono.className = 'tc';
+  const sonoPct = Math.min(((state.sono||0)/8)*100, 100);
+  sono.innerHTML = `
+    <div class="tc-head"><span style="font-size:18px">😴</span><span class="tc-title">Horas de Sono · CLOCK AA</span></div>
+    <div style="font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);margin-bottom:10px">Cronotipo vespertino: sono sensível · meta 7–9h · protocolo magnésio + ashwagandha + cereja ácida</div>
+    <div class="stepper">
+      <button class="step-btn" onclick="changeSono(-.5)">−</button>
+      <div class="step-val" id="sono-val">${state.sono||0}h</div>
+      <button class="step-btn" onclick="changeSono(.5)">+</button>
+    </div>
+    <div class="sono-bar"><div class="sono-fill" id="sono-fill" style="width:${sonoPct}%"></div></div>
+    <div style="font-family:'DM Mono',monospace;font-size:10px;color:${state.sono>=7?'var(--sage)':'var(--muted)'};margin-top:6px;text-align:right" id="sono-meta">${state.sono>=7?'✅ CLOCK AA: sono adequado!':'⚠️ Meta: 7–9h · CLOCK AA sensível'}</div>
+  `;
+  content.appendChild(sono);
+
+  // Aquecimento (COL5A1)
+  const aquec = document.createElement('div');
+  aquec.className = 'tc';
+  aquec.style.cssText = 'background:rgba(212,168,67,.04);border-color:rgba(212,168,67,.2)';
+  aquec.innerHTML = `
+    <div class="tc-head"><span style="font-size:18px">🔥</span><span class="tc-title" style="color:var(--gold)">Aquecimento · COL5A1 CT OBRIGATÓRIO</span></div>
+    <div style="font-size:12px;color:var(--dim);line-height:1.5;margin-bottom:11px">COL5A1 CT: tendões adaptam mais devagar que músculos. <strong style="color:var(--gold)">10–15 minutos de aquecimento</strong> progressivo é obrigatório antes de qualquer corrida ou treino. Nunca pular.</div>
+    <div class="treino-concluido" id="aquec-conc" onclick="toggleAquec()" style="background:var(--s3)">
+      <div class="cbox" id="aquec-cbox" style="${state.treino.aquec?'background:var(--gold);border-color:var(--gold)':''}">
+        <span class="cmark" style="${state.treino.aquec?'opacity:1;transform:scale(1)':''}">✓</span>
+      </div>
+      <div>
+        <div style="font-size:13px;font-weight:600;color:var(--gold)">${state.treino.aquec?'✅ Aquecimento feito!':'Aquecimento concluído?'}</div>
+        <div style="font-size:11px;color:var(--dim)">Caminhada progressiva + mobilidade articular + strides leves</div>
+      </div>
+    </div>
+  `;
+  content.appendChild(aquec);
+
+  // Concluído
+  const conc = document.createElement('div');
+  conc.className = 'tc';
+  const concDone = state.treino.concluido;
+  conc.innerHTML = `
+    <div class="treino-concluido" id="treino-conc" onclick="toggleTreinoConcluido()">
+      <div class="cbox" id="treino-cbox" style="${concDone?'background:var(--rose);border-color:var(--rose)':''}">
+        <span class="cmark" style="${concDone?'opacity:1;transform:scale(1)':''}">✓</span>
+      </div>
+      <div>
+        <div style="font-size:13px;font-weight:600">${concDone?'✅ Treino concluído! 🎉':'Treino concluído hoje?'}</div>
+        <div style="font-size:11px;color:var(--dim)">${concDone && state.treino.duracao ? state.treino.duracao + ' min · ACTN3 CC aeróbico' : 'Toque para marcar'}</div>
+      </div>
+    </div>
+  `;
+  content.appendChild(conc);
+}
+
+function toggleAquec() {
+  state.treino.aquec = !state.treino.aquec;
+  saveState(); renderTreino();
+}
+
+function changeDur(d) {
+  state.treino.duracao = Math.max(0, (state.treino.duracao||0) + d);
+  const el = document.getElementById('dur-val');
+  if (el) el.textContent = state.treino.duracao + ' min';
+  saveState();
+}
+
+function changeSono(d) {
+  state.sono = Math.max(0, Math.min(12, (state.sono||0) + d));
+  const el = document.getElementById('sono-val');
+  if (el) el.textContent = state.sono + 'h';
+  const fill = document.getElementById('sono-fill');
+  if (fill) fill.style.width = Math.min((state.sono/8)*100, 100) + '%';
+  const meta = document.getElementById('sono-meta');
+  if (meta) { meta.textContent = state.sono >= 7 ? '✅ CLOCK AA: sono adequado!' : '⚠️ Meta: 7–9h · CLOCK AA sensível'; meta.style.color = state.sono >= 7 ? 'var(--sage)' : 'var(--muted)'; }
+  saveState(); updateScore();
+}
+
+function toggleTreinoConcluido() {
+  state.treino.concluido = !state.treino.concluido;
+  saveState(); updateScore(); renderTreino();
+}
+
+// ══════════════════════════════════════════════════════════
+//  EVITAR RENDER
+// ══════════════════════════════════════════════════════════
+function renderEvitar() {
+  const content = document.getElementById('evitar-content');
+  if (!content) return;
+  content.innerHTML = '';
+
+  EVITAR_DATA.forEach(cat => {
+    const card = document.createElement('div');
+    card.className = 'evitar-card';
+    card.innerHTML = `
+      <div class="evitar-head">
+        <span class="evitar-head-icon">${cat.icon}</span>
+        <span class="evitar-head-title">${cat.title}</span>
+        <span class="evitar-head-why">${cat.why}</span>
+      </div>
+    `;
+    cat.items.forEach(item => {
+      const row = document.createElement('div');
+      row.className = 'evitar-item';
+      row.innerHTML = `
+        <div class="evitar-dot"></div>
+        <div class="evitar-body">
+          <div class="evitar-name">${item.name}</div>
+          <div class="evitar-detail">${item.detail}</div>
+          <span class="evitar-gene">${item.gene}</span>
+        </div>
+      `;
+      card.appendChild(row);
+    });
+    content.appendChild(card);
+  });
+}
+
+// ══════════════════════════════════════════════════════════
+//  WATER
+// ══════════════════════════════════════════════════════════
+const WATER_GOAL = 2500;
+
+function addWater(ml) { state.water = Math.min((state.water||0)+ml, 5000); saveState(); renderWater(); updateScore(); }
+function resetWater() { state.water = 0; saveState(); renderWater(); updateScore(); }
+function renderWater() {
+  const pct = Math.min(((state.water||0)/WATER_GOAL)*100, 100);
+  const wv = document.getElementById('water-val');
+  if (wv) wv.textContent = state.water >= 1000 ? (state.water/1000).toFixed(1)+' L' : (state.water||0)+' ml';
+  const wf = document.getElementById('water-fill');
+  if (wf) wf.style.width = pct + '%';
+  const wp = document.getElementById('water-pct');
+  if (wp) wp.textContent = Math.round(pct) + '% · meta 2,5L';
+}
+
+// ══════════════════════════════════════════════════════════
+//  SCORE
+// ══════════════════════════════════════════════════════════
+function calcTotalItems() {
+  let total = 0;
+  getMenu(state.dayType).forEach(s => s.groups.forEach(g => {
+    total += g.items.length;
+    total += (state.customItems[s.id+'_'+g.title]||[]).length;
+  }));
+  getSupplements(state.dayType).forEach(s => total += s.items.filter(i => i.highlight !== 'skip').length);
+  total += 3; // treino, água, sono
+  return total;
+}
+
+function calcDoneItems() {
+  let done = 0;
+  getMenu(state.dayType).forEach(s => s.groups.forEach(g => {
+    g.items.forEach(i => { if (state.checked[s.id+'_'+i.id]) done++; });
+    (state.customItems[s.id+'_'+g.title]||[]).forEach((_,ci) => { if (state.checked[s.id+'_'+g.title+'_custom_'+ci]) done++; });
+  }));
+  getSupplements(state.dayType).forEach(s => s.items.forEach(i => {
+    if (i.highlight !== 'skip' && state.checked['sup_'+i.id]) done++;
+  }));
+  if (state.treino.concluido) done++;
+  if ((state.water||0) >= WATER_GOAL) done++;
+  if ((state.sono||0) >= 7) done++;
+  return done;
+}
+
+function updateScore() {
+  const total = calcTotalItems();
+  const done = calcDoneItems();
+  const pct = total > 0 ? Math.round((done/total)*100) : 0;
+  const el = document.getElementById('score-num');
+  if (el) {
+    el.textContent = pct + '%';
+    el.style.color = pct >= 80 ? 'var(--sage)' : pct >= 50 ? 'var(--rose)' : 'var(--red)';
+  }
+}
+
+// ══════════════════════════════════════════════════════════
+//  CLOSE DAY
+// ══════════════════════════════════════════════════════════
+function showCloseModal() {
+  const done = calcDoneItems(), total = calcTotalItems();
+  const pct = total > 0 ? Math.round((done/total)*100) : 0;
+  const dt = DAY_TYPES[state.dayType];
+  document.getElementById('modal-sub').textContent = `Dia ${getDayId()} · ${dt.emoji} ${dt.label} · ${done}/${total} itens cumpridos`;
+  document.getElementById('modal-stats').innerHTML = `
+    <div class="ms-card"><div class="ms-val">${pct}%</div><div class="ms-lbl">SCORE</div></div>
+    <div class="ms-card"><div class="ms-val">${state.water>=1000?(state.water/1000).toFixed(1)+'L':(state.water||0)+'ml'}</div><div class="ms-lbl">ÁGUA</div></div>
+    <div class="ms-card"><div class="ms-val">${state.sono||0}h</div><div class="ms-lbl">SONO</div></div>
+  `;
+  document.getElementById('modal-bg').classList.add('show');
+}
+function hideModal() { document.getElementById('modal-bg').classList.remove('show'); }
+
+function saveReport(s) {
+  const menu = getMenu(s.dayType||'z23');
+  const supps = getSupplements(s.dayType||'z23');
+  let total = 0, done = 0;
+  menu.forEach(sec => sec.groups.forEach(g => {
+    g.items.forEach(i => { total++; if ((s.checked||{})[sec.id+'_'+i.id]) done++; });
+  }));
+  supps.forEach(sec => sec.items.forEach(i => {
+    if (i.highlight !== 'skip') { total++; if ((s.checked||{})['sup_'+i.id]) done++; }
+  }));
+  total += 3;
+  if ((s.treino||{}).concluido) done++;
+  if ((s.water||0) >= WATER_GOAL) done++;
+  if ((s.sono||0) >= 7) done++;
+  const pct = total > 0 ? Math.round((done/total)*100) : 0;
+
+  const missed = [];
+  menu.forEach(sec => sec.groups.forEach(g => {
+    g.items.forEach(i => { if (!(s.checked||{})[sec.id+'_'+i.id]) missed.push(i.name); });
+  }));
+  supps.forEach(sec => sec.items.forEach(i => {
+    if (i.highlight !== 'skip' && !(s.checked||{})['sup_'+i.id]) missed.push(i.name);
+  }));
+  if (!(s.treino||{}).concluido) missed.push('Treino não concluído');
+  if ((s.water||0) < WATER_GOAL) missed.push(`Água: ${s.water||0}ml`);
+  if ((s.sono||0) < 7) missed.push(`Sono: ${s.sono||0}h`);
+
+  const checkedNames = [];
+  menu.forEach(sec => sec.groups.forEach(g => {
+    g.items.forEach(i => { if ((s.checked||{})[sec.id+'_'+i.id]) checkedNames.push(i.name); });
+  }));
+
+  history = history.filter(h => h.dayId !== s.dayId);
+  history.unshift({ dayId:s.dayId, dayType:s.dayType, score:pct, water:s.water||0, sono:s.sono||0, treino:s.treino||{}, missed, checkedNames, ts:Date.now() });
+  if (history.length > 90) history = history.slice(0,90);
+}
+
+function closeDay() {
+  history = loadHistory();
+  saveReport(state);
+  saveHistory();
+  state = { dayId:getDayId(), dayType:'z23', checked:{}, customItems:{}, water:0, treino:{tipo:null,duracao:0,concluido:false,aquec:false}, sono:0 };
+  saveState();
+  hideModal();
+  renderAll();
+  renderHistory();
+  switchTab('alimentacao', document.querySelector('.tab[data-tab="alimentacao"]'));
+  alert('✅ Dia fechado! Relatório salvo no histórico.');
+}
+
+// ══════════════════════════════════════════════════════════
+//  HISTORY
+// ══════════════════════════════════════════════════════════
+function renderHistory() {
+  const wrap = document.getElementById('hist-wrap');
+  history = loadHistory();
+  if (!history.length) {
+    wrap.innerHTML = '<div class="hist-empty">Nenhum dia registrado ainda.<br><br>Feche o primeiro dia para<br>começar o histórico. 🌸</div>';
+    return;
+  }
+  wrap.innerHTML = '';
+  history.forEach(day => {
+    const pct = day.score||0;
+    const color = pct>=80?'var(--sage)':pct>=50?'var(--rose)':'var(--red)';
+    const dt = DAY_TYPES[day.dayType||'z23'];
+    const card = document.createElement('div');
+    card.className = 'hday';
+    card.innerHTML = `
+      <div class="hd-head" onclick="this.parentElement.classList.toggle('open')">
+        <div class="hd-left">
+          <div class="hd-date">${formatDate(day.dayId)}</div>
+          <div class="hd-type">${dt?dt.emoji:''} ${dt?dt.label:'—'} · ${day.treino?.duracao||0}min · ${day.sono||0}h sono</div>
+        </div>
+        <div class="hd-right">
+          <div class="hd-bar-wrap"><div class="hd-bar-fill" style="width:${pct}%;background:${color}"></div></div>
+          <div class="hd-pct" style="color:${color}">${pct}%</div>
+        </div>
+        <div class="hd-arrow">▶</div>
+      </div>
+      <div class="hd-body">
+        <div class="hd-stats">
+          <div class="hd-stat"><div class="hd-sv">${pct}%</div><div class="hd-sl">SCORE</div></div>
+          <div class="hd-stat"><div class="hd-sv">${day.water>=1000?(day.water/1000).toFixed(1)+'L':day.water+'ml'}</div><div class="hd-sl">ÁGUA</div></div>
+          <div class="hd-stat"><div class="hd-sv">${day.sono||0}h</div><div class="hd-sl">SONO</div></div>
+          <div class="hd-stat"><div class="hd-sv">${day.treino?.concluido?'✅':'❌'}</div><div class="hd-sl">TREINO</div></div>
+        </div>
+        ${(day.missed||[]).length > 0 ? `
+          <div class="hd-section">
+            <div class="hd-sec-t">❌ Faltou (${(day.missed||[]).length})</div>
+            ${(day.missed||[]).slice(0,6).map(m=>`<div class="hd-item"><div class="hd-dot dot-miss"></div><span style="color:var(--dim);font-size:11px">${m}</span></div>`).join('')}
+            ${(day.missed||[]).length>6?`<div style="font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);margin-top:3px">+${(day.missed||[]).length-6} itens...</div>`:''}
+          </div>` : '<div style="font-family:\'DM Mono\',monospace;font-size:11px;color:var(--sage);padding:4px 0">✅ Dia perfeito! 🌸</div>'}
+        ${(day.checkedNames||[]).length > 0 ? `
+          <div class="hd-section">
+            <div class="hd-sec-t">✅ Cumprido (${(day.checkedNames||[]).length})</div>
+            ${(day.checkedNames||[]).slice(0,5).map(n=>`<div class="hd-item"><div class="hd-dot dot-ok"></div><span style="font-size:11px">${n}</span></div>`).join('')}
+            ${(day.checkedNames||[]).length>5?`<div style="font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);margin-top:3px">+${(day.checkedNames||[]).length-5} mais...</div>`:''}
+          </div>` : ''}
+      </div>
+    `;
+    wrap.appendChild(card);
+  });
+}
+
+function formatDate(dayId) {
+  const [y,m,d] = dayId.split('-');
+  const dias = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+  const meses = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+  const dt = new Date(y,m-1,d);
+  return `${dias[dt.getDay()]} ${d}/${m}/${y}`;
+}
+
+// ══════════════════════════════════════════════════════════
+//  NAVIGATION
+// ══════════════════════════════════════════════════════════
+function switchTab(id, el) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.nb').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  if (el) el.classList.add('active');
+  document.querySelectorAll('.nb').forEach(b=>{ if ((b.getAttribute('onclick')||'').includes("'"+id+"'")) b.classList.add('active'); });
+  if (id==='historico') renderHistory();
+  if (id==='treino') renderTreino();
+  if (id==='evitar') renderEvitar();
+}
+function switchBottom(id, el) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.nb').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  el.classList.add('active');
+  document.querySelectorAll('.tab').forEach(t=>{ if ((t.getAttribute('data-tab')||'')===id) t.classList.add('active'); });
+  if (id==='historico') renderHistory();
+  if (id==='treino') renderTreino();
+  if (id==='evitar') renderEvitar();
+}
+
+// ══════════════════════════════════════════════════════════
+//  HEADER DATE + AUTO RESET
+// ══════════════════════════════════════════════════════════
+function updateHeaderDate() {
+  const now = new Date();
+  const dias = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+  const meses = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+  const el = document.getElementById('hdr-date');
+  if (el) el.textContent = `${dias[now.getDay()]} ${now.getDate()} ${meses[now.getMonth()]}`;
+}
+
+setInterval(() => {
+  const now = new Date();
+  if (now.getHours()===4 && now.getMinutes()===0 && now.getSeconds()<10) {
+    const saved = JSON.parse(localStorage.getItem(SK)||'null');
+    if (saved && saved.dayId !== getDayId()) {
+      history = loadHistory(); saveReport(saved); saveHistory();
+      state = {dayId:getDayId(),dayType:'z23',checked:{},customItems:{},water:0,treino:{tipo:null,duracao:0,concluido:false,aquec:false},sono:0};
+      saveState(); renderAll();
+    }
+  }
+}, 8000);
+
+// ══════════════════════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════════════════════
+function renderAll() {
+  updateHeaderDate();
+  renderDtypeSelector();
+  renderDayBanner();
+  renderAlimentacao();
+  renderSuplem();
+  renderWater();
+  updateScore();
+}
+
+loadState();
+history = loadHistory();
+renderAll();
+
+setTimeout(() => {
+  document.getElementById('splash').classList.add('hide');
+  setTimeout(()=>{ const s=document.getElementById('splash'); if(s) s.remove(); }, 500);
+}, 1000);
+</script>
+</body>
+</html>
